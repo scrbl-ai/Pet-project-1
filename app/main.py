@@ -1,3 +1,4 @@
+import os
 from uuid import uuid4
 from fastapi import FastAPI, status, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,10 +11,12 @@ from app.models.base import Base
 from app.db.session import engine
 
 
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     from app.models.category import CategoryORM
-    Base.metadata.create_all(bind=engine)
+
     yield
 
 settings = get_settings()
