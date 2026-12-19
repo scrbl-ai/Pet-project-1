@@ -35,11 +35,15 @@ app.add_middleware(
     allow_credentials=True,
 )
 
+counter_response = 0
+
 @app.middleware("http")  # log_requests выполнится до и после обработки каждого HTTP-запроса
 async def log_requests(request: Request, call_next) -> Response:
     started_at = perf_counter()
+    global counter_response
     try:
-        response: Response = await call_next(request)  # Работа самого эндпоинта
+        response: Response = await call_next(request)
+        counter_response += 1 # Работа самого эндпоинта
     except Exception:
         duration_ms = (perf_counter() - started_at) * 1000
         logger.exception(
@@ -51,6 +55,7 @@ async def log_requests(request: Request, call_next) -> Response:
         raise
 
     duration_ms = (perf_counter() - started_at) * 1000
+
     logger.info(
         "%s %s -> %s (%.2f ms)",
         request.method,
@@ -58,6 +63,7 @@ async def log_requests(request: Request, call_next) -> Response:
         response.status_code,
         duration_ms,
     )
+    response.headers["X-Request-Number"] = str(counter_response)
     return response
 
 
