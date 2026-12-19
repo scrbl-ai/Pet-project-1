@@ -1,7 +1,11 @@
 from sqlalchemy.orm import Session
 
 from app.repositories.category import CategoryRepository
-from app.schemas.category import CategorySchema, CategoryCreateSchema, CategoryUpdateSchema
+from app.schemas.category import (
+    CategoryCreateSchema,
+    CategorySchema,
+    CategoryUpdateSchema,
+)
 
 
 class CategoryNotFoundError(Exception):
@@ -24,8 +28,12 @@ class CategoryService:
         self.db.commit()
         return CategorySchema.model_validate(category)
 
-    def update_category(self, category_id: str, payload: CategoryUpdateSchema) -> CategorySchema:
+    def update_category(
+        self, category_id: str, payload: CategoryUpdateSchema
+    ) -> CategorySchema:
         category = self.repository.get_by_id(category_id)
+        if category is None:
+            raise CategoryNotFoundError(f"Category {category_id} not found")
 
         if payload.name is not None:
             category.name = payload.name
@@ -35,6 +43,8 @@ class CategoryService:
 
     def delete_category(self, category_id: str) -> None:
         category = self.repository.get_by_id(category_id)
+        if category is None:
+            raise CategoryNotFoundError(f"Category {category_id} not found")
 
         self.repository.delete(category)
         self.db.commit()
