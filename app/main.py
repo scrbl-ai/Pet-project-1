@@ -23,7 +23,10 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
     allow_methods=["*"],
     allow_headers=["*"],
     allow_credentials=True,
@@ -40,7 +43,7 @@ async def log_requests(request: Request, call_next) -> Response:
     global counter_response
     try:
         response: Response = await call_next(request)
-        counter_response += 1  # Работа самого эндпоинта
+        counter_response += 1
     except Exception:
         duration_ms = (perf_counter() - started_at) * 1000
         logger.exception(
